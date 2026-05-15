@@ -1,0 +1,26 @@
+.DS_Store
+
+# Local scratch / data
+data/
+tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.ruff_cache/
+.pyright/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+
+# Editor / OS
+.vscode/
+.idea/
