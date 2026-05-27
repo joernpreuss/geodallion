@@ -1,0 +1,17 @@
+# Geodallion Terraform variables — example template.
+#
+# Usage:
+#   cp examples/terraform.tfvars.example terraform.tfvars
+#   # paste real values into the variables below
+#   terraform plan -out=tfplan
+#
+# terraform.tfvars is gitignored. Sources for each value:
+#
+#   expected_aws_account_id = AWS account ID this configuration targets.
+#                             The S3 bucket's precondition fails if the
+#                             active profile resolves to a different
+#                             account — prevents accidental cross-account
+#                             applies. Find via `aws sts get-caller-identity
+#                             --query Account --output text`.
+
+expected_aws_account_id = "REPLACE_WITH_AWS_ACCOUNT_ID"

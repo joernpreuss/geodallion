@@ -12,39 +12,49 @@ Initial geographic scope is **Regierungsbezirk Köln** (Germany, ~7,400 km²), w
 
 ## Stack
 
-| Layer            | Technology                                         |
-| ---------------- | -------------------------------------------------- |
-| Object storage   | AWS S3 (Raw, Bronze)                               |
-| Bronze transform | AWS Glue + Apache Sedona (Spark) → Parquet         |
-| Warehouse        | Snowflake (RAW / BRONZE / SILVER / GOLD)           |
-| Transforms       | dbt-snowflake (Silver / Gold)                      |
-| Orchestration    | AWS Step Functions + Lambda                        |
-| API              | FastAPI on Lambda + API Gateway                    |
-| Frontend         | TypeScript + React + Leaflet on S3 + CloudFront    |
-| IaC              | Terraform (AWS + Snowflake providers in one apply) |
+| Layer            | Technology                                      |
+| ---------------- | ----------------------------------------------- |
+| Object storage   | AWS S3 (Raw, Bronze)                            |
+| Bronze transform | AWS Glue + Apache Sedona (Spark) → Parquet      |
+| Warehouse        | Snowflake (RAW / BRONZE / SILVER / GOLD)        |
+| Transforms       | dbt-snowflake (Silver / Gold)                   |
+| Orchestration    | AWS Step Functions                              |
+| API              | FastAPI on Lambda + API Gateway                 |
+| Frontend         | TypeScript + React + Leaflet on S3 + CloudFront |
+| IaC              | Terraform (AWS + Snowflake)                     |
 
 ## Architecture
 
-Raw OpenStreetMap PBF / Overpass JSON → S3 (`raw/`) → Glue+Sedona transform → S3 (`bronze/`, typed Parquet) → Snowflake External Stage → Bronze tables → dbt Silver (geometry assembly, tag normalisation) → dbt Gold (scoring) → API → Map UI.
+Two input streams land in S3 raw: **OSM** (Geofabrik PBF for NRW-scale runs; Overpass JSON for the initial Regierungsbezirk-Köln one-shot ingest) and **SRTM** (1-arc-second elevation tiles). The Bronze transform (Glue + Sedona) projects both into typed Parquet in S3 `bronze/`. Snowflake reads via External Stage + `COPY INTO` into Bronze tables → dbt Silver (geometry assembly, tag normalisation) → dbt Gold (scoring) → API → Map UI.
+
+Initial scope is Regierungsbezirk Köln; the pipeline shape is national — NRW Geofabrik PBF and further Bundesländer slot in via the same Bronze path.
 
 S3 stays the source-of-truth tier for raw and bronze (cheap, audit-friendly); Snowflake holds the queried subset (Silver + Gold).
 
 ## Architecture decisions
 
-Load-bearing technical decisions are captured as Michael-Nygard-style ADRs in [docs/adr/](docs/adr/). See the [index](docs/adr/README.md) for the current list.
+Architectural decisions are captured as Michael-Nygard-style ADRs in [docs/adr/](docs/adr/). See the [index](docs/adr/README.md) for the current list.
+
+## Development workflow
+
+Built with Claude Code (<https://claude.com/claude-code>) as an AI pair programmer, under a deliberately constrained process:
+
+- **Architecture is human-owned.** Structural choices are decided and recorded as ADRs (`docs/adr/`) before implementation — the AI accelerates the build, it does not choose the architecture.
+- **Every change is reviewed** before it lands, and committed by hand.
+- **The result stands on its own.** Pinned dependencies, a committed lockfile, `terraform validate` in the saved-plan flow, and the ADR trail keep the output reproducible and auditable regardless of how it was produced.
 
 ## Roadmap
 
-- Bronze infra: hardened S3 raw bucket + Glue/Sedona PBF → typed Parquet (Terraform-managed)
+- Bronze layer: hardened S3 raw bucket + Glue/Sedona PBF → typed Parquet (Terraform-managed)
 - Warehouse: Snowflake RAW / BRONZE / SILVER / GOLD schemas, External Stage, `COPY INTO`
 - Modeling: dbt Silver (geometry assembly, tag normalisation) + Gold (multi-preset scoring)
 - Serving: FastAPI on Lambda + React / Leaflet SPA against generated OpenAPI
-- Orchestration: Step Functions stitching fetch → Glue → Snowflake-ingest → dbt
+- Orchestration: Step Functions stitching fetch (Glue Python Shell) → Bronze transform (Glue + Sedona) → Snowflake `COPY INTO` → dbt
 - H3 hexagonal heatmap aggregation (stretch)
 
 ## Setup
 
-Requires Python 3.13 and uv (<https://docs.astral.sh/uv/>).
+Python 3.13 required. Reproducible install uses uv (<https://docs.astral.sh/uv/>):
 
 ```bash
 uv sync
@@ -52,10 +62,28 @@ uv sync
 
 This resolves `pyproject.toml` + `uv.lock` into a local `.venv/`.
 
+## Running the infrastructure
+
+Current scope is the S3 raw tier (the hardened bucket described in [ADR-0005](docs/adr/0005-s3-raw-bucket-hardening.md)). Sources are readable without execution; the live deployment requires:
+
+- AWS credentials (`AWS_PROFILE` or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` in the environment)
+- Terraform >= 1.6 (install via tfenv, Homebrew, or <https://developer.hashicorp.com/terraform/install>)
+- `terraform.tfvars` with `expected_aws_account_id` set to the target AWS account ID (template: `examples/terraform.tfvars.example`); the bucket's precondition fails fast if the active profile resolves to a different account.
+
+```bash
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan -out=tfplan
+terraform apply tfplan
+```
+
+(`terraform fmt -check` is read-only; if it reports formatting drift, run `terraform fmt` locally before the plan / apply sequence.)
+
 ## Conventions
 
 - Python 3.13, pinned via `requires-python = "==3.13.*"` and `uv.lock`
-- ruff + pyright (standard mode); Pylance picks up the same `[tool.pyright]` config in VS Code
+- ruff + pyright (standard mode); Pylance reads the same `[tool.pyright]` config in VS Code, with minor default divergences
 
 ## License
 
