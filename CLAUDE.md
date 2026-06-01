@@ -52,7 +52,7 @@ Load-bearing decisions are captured as Michael-Nygard-style ADRs in `docs/adr/` 
 
 ## Shell commands
 
-- Write Bash scripts multiline, not as `&&`/`;` one-liners. Put each command and its `echo` label on its own line so the output is easy to read.
+- Multiple commands in one Bash call: newline-separated by default, `&&` only for fail-fast (e.g. `mkdir foo && cd foo`); avoid `;`-chaining. Put each command and its `echo` label on its own line so the output is easy to read.
 - Put a blank line between a command and an `echo` line; keep consecutive `echo` lines together (no blank line between them). For example:
 
   ```bash

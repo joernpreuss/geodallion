@@ -1,12 +1,12 @@
 # Geodallion
 
-Spatial scoring pipeline for datacenter siting on open infrastructure data.
+Multi-criteria spatial site-scoring pipeline on open geospatial data (OpenStreetMap, SRTM).
 
 > **Status: work in progress.** Active development through May 2026. Scaffold and decision records first; runnable end-to-end pipeline lands incrementally.
 
 ## What this is
 
-A Medallion-pattern data pipeline that takes open spatial data (OpenStreetMap power infrastructure, SRTM terrain) and produces a map UI for exploring candidate datacenter sites. Scoring is multi-factor (grid proximity, terrain, residential distance) and multi-preset — Balanced, Hyperscaler, Edge, Green, Regulatory Compliant — rather than single-criterion optimization.
+A Medallion-pattern data pipeline that scores candidate locations on open geospatial data (OpenStreetMap power infrastructure, SRTM terrain). Scoring is multi-factor (grid proximity, terrain, residential distance) and multi-preset, rather than single-criterion optimization. The engine generalises to any siting problem combining these criteria; the current showcase application is datacenter siting, with five presets — Balanced, Hyperscaler, Edge, Green, Regulatory Compliant — rendered as a map UI for exploring candidate sites.
 
 Initial geographic scope is **Regierungsbezirk Köln** (Germany, ~7,400 km²), with **NRW** as the next-step extension via the Geofabrik PBF.
 

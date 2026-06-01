@@ -20,7 +20,8 @@ __pycache__/
 *.tfstate
 *.tfstate.*
 *.tfvars
-tfplan
+*.tfvars.json
+tfplan*
 
 # Editor / OS
 .vscode/
