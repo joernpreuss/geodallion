@@ -7,11 +7,23 @@
 #
 # terraform.tfvars is gitignored. Sources for each value:
 #
-#   expected_aws_account_id = AWS account ID this configuration targets.
-#                             The S3 bucket's precondition fails if the
-#                             active profile resolves to a different
-#                             account — prevents accidental cross-account
-#                             applies. Find via `aws sts get-caller-identity
-#                             --query Account --output text`.
+#   expected_aws_account_id     = AWS account ID this configuration targets.
+#                                 The S3 bucket's precondition fails if the
+#                                 active profile resolves to a different
+#                                 account — prevents accidental cross-account
+#                                 applies. Find via `aws sts get-caller-identity
+#                                 --query Account --output text`.
+#   snowflake_organization_name = SELECT CURRENT_ORGANIZATION_NAME() in Snowsight.
+#   snowflake_account_name      = SELECT CURRENT_ACCOUNT_NAME() in Snowsight.
+#   snowflake_user              = Snowflake user that the PAT below belongs to.
+#   snowflake_token             = Programmatic Access Token (60-day TTL),
+#                                 generated via `ALTER USER <user> ADD
+#                                 PROGRAMMATIC ACCESS TOKEN tf_geodallion
+#                                 DAYS_TO_EXPIRY=60` in Snowsight. Requires a
+#                                 linked Network Policy on the user.
 
-expected_aws_account_id = "REPLACE_WITH_AWS_ACCOUNT_ID"
+expected_aws_account_id     = "REPLACE_WITH_AWS_ACCOUNT_ID"
+snowflake_organization_name = "REPLACE_WITH_ORG_NAME"
+snowflake_account_name      = "REPLACE_WITH_ACCOUNT_NAME"
+snowflake_user              = "REPLACE_WITH_USER"
+snowflake_token             = "REPLACE_WITH_PAT"

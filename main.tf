@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    snowflake = {
+      source  = "snowflakedb/snowflake"
+      version = "~> 2.15"
+    }
   }
 }
 
@@ -17,6 +21,33 @@ variable "aws_region" {
 variable "expected_aws_account_id" {
   description = "AWS account this configuration is intended for. The S3 bucket's precondition fails if the active profile resolves to a different account — prevents accidental cross-account applies, especially with prevent_destroy enabled."
   type        = string
+}
+
+variable "snowflake_organization_name" {
+  description = "Snowflake organization name (from SELECT CURRENT_ORGANIZATION_NAME())."
+  type        = string
+}
+
+variable "snowflake_account_name" {
+  description = "Snowflake account name within the organization (from SELECT CURRENT_ACCOUNT_NAME())."
+  type        = string
+}
+
+variable "snowflake_user" {
+  description = "Snowflake user that the Terraform-driving PAT belongs to."
+  type        = string
+}
+
+variable "snowflake_role" {
+  description = "Snowflake role for the Terraform provider session. ACCOUNTADMIN covers all DDL the project needs (warehouse, db, schema, role, grants, storage integration); least-privilege role-per-resource is polish for later."
+  type        = string
+  default     = "ACCOUNTADMIN"
+}
+
+variable "snowflake_token" {
+  description = "Snowflake Programmatic Access Token (PAT) — 60-day TTL, set in the same shell as `terraform apply`. Generate via: ALTER USER <user> ADD PROGRAMMATIC ACCESS TOKEN tf_geodallion DAYS_TO_EXPIRY=60. Linked to a Network Policy is required; PAT without policy fails on first plan with Snowflake error 390432."
+  type        = string
+  sensitive   = true
 }
 
 # AWS

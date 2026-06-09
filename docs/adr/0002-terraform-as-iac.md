@@ -2,12 +2,13 @@
 
 - **Status:** Accepted
 - **Date:** 2026-05-18
+- **Last updated:** 2026-05-20 (editorial)
 
 ## Context
 
 Geodallion provisions infrastructure across two providers — AWS (S3, IAM, Glue, Lambda, API Gateway, Step Functions) and Snowflake (database, schemas, storage integration, external stage, file format). The two sides are coupled: Snowflake's `STORAGE INTEGRATION` needs the AWS IAM role's ARN, and that role's trust policy needs the Snowflake-side IAM user ARN plus an external-id that the storage integration generates. The handshake has to be set up symmetrically; if one side drifts, the load path breaks silently the next time the integration token rolls.
 
-Four shapes were on the table:
+Four options were on the table:
 
 - **AWS CloudFormation / CDK** — covers AWS only. The Snowflake half would have to be provisioned by hand or via a separate tool, breaking the atomicity of the handshake.
 - **Pulumi** — multi-provider with general-purpose-language IaC. Smaller community for cloud-data infrastructure than Terraform, and recruiter-recognisability is lower for a portfolio project.
@@ -18,7 +19,7 @@ Operational risk also matters: bare `terraform plan` followed by bare `terraform
 
 ## Decision
 
-- **Terraform** as the single IaC tool for AWS + Snowflake (target shape).
+- **Terraform** as the single IaC tool for AWS + Snowflake.
 - **Both providers in one root module** so the storage-integration handshake is wired in a single dependency graph — Terraform sequences the AWS-side IAM role and the Snowflake-side storage integration against each other from one plan, eliminating the manual copy-paste of ARN ↔ external-id between two consoles.
 - **Saved-plan workflow** as the default for every change:
 

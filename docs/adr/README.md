@@ -8,7 +8,7 @@ Each ADR is a single Markdown file:
 
 - **Filename**: `NNNN-short-slug.md` (4-digit zero-padded sequence + hyphenated slug)
 - **Sections**: Title (`# ADR-NNNN: …`), Status, Date, Context, Decision, Consequences — Positive, Negative (or Trade-offs), Follow-ups (or Out of scope)
-- **Header cross-references (optional)**: After Status and Date, the header may include `- **Relates to:** [ADR-NNNN](NNNN-slug.md)` for non-supersede relationships (one bullet per related ADR). Supersession is expressed via the Status lifecycle, not here.
+- **Header cross-references (optional)**: After Status and Date, the header may include `- **Relates to:** [ADR-NNNN: Title](NNNN-slug.md)` for non-supersede relationships (one bullet per related ADR). Use the short title (drop the em-dash subtitle when present) so the header stays scannable. Supersession is expressed via the Status lifecycle, not here.
 - **Last-updated marker (on editorial edits)**: When an accepted ADR is edited in place, add `- **Last updated:** YYYY-MM-DD` to the header so a reader of the rendered file sees it was amended after acceptance (see Status lifecycle).
 - **Length target**: ~1 page. If it grows past 2, the decision is probably two decisions.
 

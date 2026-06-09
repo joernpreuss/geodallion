@@ -2,6 +2,10 @@
 
 - **Status:** Accepted
 - **Date:** 2026-05-19
+- **Last updated:** 2026-05-20 (editorial)
+- **Relates to:** [ADR-0002: Terraform as IaC](0002-terraform-as-iac.md)
+- **Relates to:** [ADR-0004: Snowflake as the analytical warehouse](0004-snowflake-as-analytical-warehouse.md)
+- **Relates to:** [ADR-0005: S3 raw bucket hardening](0005-s3-raw-bucket-hardening.md)
 
 ## Context
 
@@ -41,7 +45,7 @@ The Storage Integration's `iam_user_arn` and `storage_aws_external_id` are wired
 
 - **Pull model, not event-driven.** A file landing in S3 is not the same as data being in Snowflake. The freshness floor is whatever schedule (manual, Snowflake Task, external orchestrator) drives the `COPY INTO`. For a streaming use-case this would be the wrong choice.
 - **Storage Integration was a preview feature in earlier Snowflake Terraform provider versions.** Provider 2.15 required an explicit `preview_features_enabled = ["snowflake_storage_integration_resource", ...]` block, alongside `file_format`, `table`, and `stage`. The feature is moving toward GA; the preview flag should be revisited on each provider bump.
-- **`storage_aws_external_id` has a documentation quirk.** The documented top-level attribute is empty in practice; the real value is at `describe_output[0].storage_aws_external_id[0].value`. This costs roughly one session of squinting at logs the first time it is wired up.
+- **Storage-integration resource is split per cloud; two External-ID access paths exist.** The previous-generation `snowflake_storage_integration` (now provider-flagged `deprecated: true`, slated for removal; replaced by the per-cloud `_aws` / `_azure` / `_gcs` variants) has a documentation quirk — the documented top-level `storage_aws_external_id` is empty in practice; the real value sits at `describe_output[0].storage_aws_external_id[0].value`. The newer split-per-cloud `snowflake_storage_integration_aws` (used in this project, behind the `snowflake_storage_integration_aws_resource` preview flag in provider 2.15) exposes the cleaner `describe_output[0].external_id` / `iam_user_arn` paths directly.
 - **PAT auth requires a Network Policy.** A Snowflake Programmatic Access Token without a linked Network Policy fails on the very first plan with Snowflake error 390432. The Terraform side has to set the Network Policy and link it to the PAT before the provider can authenticate.
 
 ### Follow-ups / Out of scope

@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-05-19
 - **Last updated:** 2026-05-20 (editorial)
+- **Relates to:** [ADR-0003: AWS as the cloud platform](0003-aws-as-cloud-platform.md)
+- **Relates to:** [ADR-0007: External stage + COPY INTO](0007-external-stage-copy-into.md)
+- **Relates to:** [ADR-0009: In-AWS fetch via Glue Python Shell](0009-in-aws-fetch-via-glue-python-shell.md)
 
 ## Context
 

@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-05-18
+- **Last updated:** 2026-05-20 (editorial)
 
 ## Context
 
@@ -10,7 +11,7 @@ Geodallion is built on a cloud platform from day one. The pipeline requires obje
 Three viable cloud platforms:
 
 - **AWS** — broadest service catalogue for the data-engineering domain (S3, Glue, Lambda, Step Functions, API Gateway, IAM), strong recruiter recognition, mature Snowflake partnership across regions including `eu-central-1`.
-- **GCP** — BigQuery and Dataflow are first-class for data work, but Snowflake-on-GCP is less mature in eu-region, and "GCP + Snowflake" is a less common combination in the data-engineering hiring market than "AWS + Snowflake".
+- **GCP** — BigQuery and Dataflow are first-class for data work, but Snowflake-on-GCP is less mature in EU regions, and "GCP + Snowflake" is a less common combination in the data-engineering hiring market than "AWS + Snowflake".
 - **Azure** — Synapse is competitive, but the surrounding data-engineering ecosystem (community examples, Snowflake-tooling integrations) is narrower than AWS.
 
 ## Decision

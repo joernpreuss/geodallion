@@ -2,8 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-05-18
-- **Relates to:** [ADR-0002](0002-terraform-as-iac.md)
-- **Relates to:** [ADR-0005](0005-s3-raw-bucket-hardening.md)
+- **Last updated:** 2026-05-20 (editorial)
+- **Relates to:** [ADR-0002: Terraform as IaC](0002-terraform-as-iac.md)
+- **Relates to:** [ADR-0005: S3 raw bucket hardening](0005-s3-raw-bucket-hardening.md)
 
 ## Context
 
@@ -18,7 +19,7 @@ Terraform's `lifecycle { prevent_destroy = true }` blocks `terraform destroy` (a
 Two resources currently qualify:
 
 - **`aws_s3_bucket.raw`** — holds the actual raw input files (OSM PBF / Overpass JSON / SRTM tiles). Destruction loses real data.
-- **`snowflake_database.geodallion`** (planned) — destroying the database cascade-drops every schema, table, stage, file format, grant, and the storage-integration handshake. Even though the *data* in the warehouse is rebuildable from S3, the database object itself anchors many non-rebuildable side artefacts (grants, integration metadata).
+- **`snowflake_database.geodallion`** — destroying the database cascade-drops every schema, table, stage, file format, grant, and the storage-integration handshake. Even though the *data* in the warehouse is rebuildable from S3, the database object itself anchors many non-rebuildable side artefacts (grants, integration metadata).
 
 Resources deliberately without the guard:
 

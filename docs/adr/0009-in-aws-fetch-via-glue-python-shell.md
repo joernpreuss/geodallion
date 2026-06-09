@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-05-19
 - **Last updated:** 2026-05-20 (editorial)
+- **Relates to:** [ADR-0003: AWS as the cloud platform](0003-aws-as-cloud-platform.md)
+- **Relates to:** [ADR-0005: S3 raw bucket hardening](0005-s3-raw-bucket-hardening.md)
+- **Relates to:** [ADR-0008: Sedona on Glue for the Bronze spatial transform](0008-glue-sedona-for-bronze-spatial-transforms.md)
 
 ## Context
 

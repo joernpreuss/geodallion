@@ -2,7 +2,7 @@
 
 Multi-criteria spatial site-scoring pipeline on open geospatial data (OpenStreetMap, SRTM).
 
-> **Status: work in progress.** Active development through May 2026. Scaffold and decision records first; runnable end-to-end pipeline lands incrementally.
+> **Status: work in progress.** Scaffold and decision records first; runnable end-to-end pipeline lands incrementally.
 
 ## What this is
 
@@ -64,11 +64,11 @@ This resolves `pyproject.toml` + `uv.lock` into a local `.venv/`.
 
 ## Running the infrastructure
 
-Current scope is the S3 raw tier (the hardened bucket described in [ADR-0005](docs/adr/0005-s3-raw-bucket-hardening.md)). Sources are readable without execution; the live deployment requires:
+Current scope spans the S3 raw tier (the hardened bucket described in [ADR-0005](docs/adr/0005-s3-raw-bucket-hardening.md)), an in-AWS fetch path (Glue Python Shell, [ADR-0009](docs/adr/0009-in-aws-fetch-via-glue-python-shell.md)), and the Snowflake side of the External-Stage handshake (Storage Integration + warehouse / database / schemas, [ADR-0007](docs/adr/0007-external-stage-copy-into.md)). Sources are readable without execution; the live deployment requires:
 
 - AWS credentials (`AWS_PROFILE` or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` in the environment)
 - Terraform >= 1.6 (install via tfenv, Homebrew, or <https://developer.hashicorp.com/terraform/install>)
-- `terraform.tfvars` with `expected_aws_account_id` set to the target AWS account ID (template: `examples/terraform.tfvars.example`); the bucket's precondition fails fast if the active profile resolves to a different account.
+- `terraform.tfvars` with `expected_aws_account_id` (target AWS account ID; the bucket's precondition fails fast if the active profile resolves to a different account) plus `snowflake_organization_name`, `snowflake_account_name`, `snowflake_user`, and `snowflake_token` (60-day Programmatic Access Token; PAT-generation and Network-Policy guidance in `examples/terraform.tfvars.example`).
 
 ```bash
 terraform init

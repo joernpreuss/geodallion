@@ -6,7 +6,7 @@ Guidance for working in this repository.
 
 Geodallion — a spatial scoring pipeline for datacenter siting on open infrastructure data (OpenStreetMap power infrastructure, SRTM terrain). Work in progress: the repo is scaffolded first and the runnable pipeline lands incrementally. See `README.md` for the intended stack and architecture.
 
-Current scope is the **S3 raw infrastructure tier**, provisioned with Terraform. There is no Python application code yet — the repo is toolchain + infrastructure + architecture decision records.
+Current scope is the **S3 raw infrastructure tier, an in-AWS fetch path (Glue Python Shell), and the Snowflake side of the External-Stage handshake** — all Terraform-managed. The only Python application code, for now, is the Glue Python Shell fetch script (`backend/scripts/glue_pythonshell_fetch_geofabrik.py`); the rest is toolchain + infrastructure + architecture decision records.
 
 ## Python toolchain
 
@@ -27,7 +27,7 @@ uv run pyright       # type-check
 
 ## Infrastructure (Terraform)
 
-The live infrastructure is the hardened S3 raw bucket (`main.tf`, AWS provider, region defaults to `eu-central-1`). Hardening is specified in `docs/adr/0005-s3-raw-bucket-hardening.md`.
+The live infrastructure spans the hardened S3 raw bucket (`main.tf`, AWS provider, region defaults to `eu-central-1`; hardening per `docs/adr/0005-s3-raw-bucket-hardening.md`), the Glue Python Shell fetch job (`glue.tf` + `backend/scripts/glue_pythonshell_fetch_geofabrik.py`; decision per `docs/adr/0009-in-aws-fetch-via-glue-python-shell.md`), and the Snowflake side (`snowflake.tf` — provider, warehouse, database, schemas, role + grants, Storage Integration; decision per `docs/adr/0007-external-stage-copy-into.md`).
 
 Saved-plan workflow (per `docs/adr/0002-terraform-as-iac.md`) — review the saved plan and apply *that exact plan*, never a bare `apply`:
 
@@ -42,8 +42,8 @@ terraform plan -out=tfplan
 terraform apply tfplan
 ```
 
-- Run `plan` / `apply` manually in a shell with AWS credentials in the environment (`AWS_PROFILE` or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) and a `terraform.tfvars` setting `expected_aws_account_id` (template: `examples/terraform.tfvars.example`). The bucket precondition fails fast if the active profile resolves to a different account.
-- `prevent_destroy` is set on non-recreatable data resources only (`docs/adr/0006-prevent-destroy-non-recreatable.md`); currently the raw bucket.
+- Run `plan` / `apply` manually in a shell with AWS credentials in the environment (`AWS_PROFILE` or `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) and a `terraform.tfvars` setting `expected_aws_account_id` plus the Snowflake variables `snowflake_organization_name`, `snowflake_account_name`, `snowflake_user`, and `snowflake_token` (60-day Programmatic Access Token; template: `examples/terraform.tfvars.example`). The bucket precondition fails fast if the active profile resolves to a different account.
+- `prevent_destroy` is set on non-recreatable data resources only (`docs/adr/0006-prevent-destroy-non-recreatable.md`); currently the raw S3 bucket and the Snowflake database.
 - Commit `.terraform.lock.hcl`. `*.tfvars` and `*.tfstate*` are gitignored; state is local-only for now.
 
 ## Architecture decisions
